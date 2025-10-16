@@ -9,6 +9,8 @@ from deepchem.models.torch_models import (
     MPNNModel, DMPNNModel, GCNModel, AttentiveFPModel, GATModel, Chemberta, GroverModel
 )
 
+from deepchem_utils.molformer import MoLFormer
+
 
 FEATURIZERS = [
     ConvMolFeaturizer,
@@ -45,6 +47,8 @@ class ModelsEnum(Enum):
               {"n_tasks": 1, "n_classes": 2, "task": "finetuning",
                "features_dim": 2048, "hidden_size": 128,
                "functional_group_size": 85})
+    MoLFormer = (MoLFormer,
+                 {"tokenizer_path": "ibm/MoLFormer-XL-both-10pct"})
 
     @property
     def cls(self):

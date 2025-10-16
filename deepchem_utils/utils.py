@@ -11,7 +11,7 @@ def featurizer4model(model_name: str, **kwargs):
         featurizer = featurizer_factory.create("MolGraphConvFeaturizer", use_edges=True)
     elif model_name == "DMPNNModel":
         featurizer = featurizer_factory.create("DMPNNFeaturizer")
-    elif model_name == "ChemBERTa":
+    elif model_name in ["ChemBERTa", "MoLFormer"]:
         featurizer = featurizer_factory.create("DummyFeaturizer")
     elif model_name == "Smiles2Vec":
         featurizer = featurizer_factory.create("SmilesToSeq", **kwargs)
