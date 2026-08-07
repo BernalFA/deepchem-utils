@@ -10,7 +10,7 @@ from deepchem_utils.utils import featurizer4model
 
 
 class Dataset:
-    def __init__(self, filepath: Union[str, Path], feature_field: str, tasks: str,
+    def __init__(self, filepath: Union[str, Path], feature_field: str, tasks: list,
                  featurizer: Featurizer, balancing: bool = True,
                  DAGtransform: bool = False):
         self.filepath = filepath
