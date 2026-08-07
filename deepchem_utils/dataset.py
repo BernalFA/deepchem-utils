@@ -57,7 +57,7 @@ class DatasetCreator:
 
 def prepare_dataset(
         filepath: Union[str, Path], model_name: str, valid_indices: list,
-        test_indices: list
+        test_indices: list, tasks: list, balancing: bool = True,
 ) -> tuple[DeepchemDataset, DeepchemDataset, DeepchemDataset, Transformer]:
     if model_name == "Smiles2Vec":
         char_to_idx = create_char_to_idx(filename=filepath, smiles_field="smiles")
@@ -70,9 +70,10 @@ def prepare_dataset(
     dataset = DatasetCreator(
         filepath=filepath,
         feature_field="smiles",
-        tasks=["active"],
+        tasks=tasks,
         featurizer=featurizer,
-        DAGtransform=True if model_name == "DAGModel" else False
+        DAGtransform=True if model_name == "DAGModel" else False,
+        balancing=balancing,
     )
     dataset.prepare_dataset()
     train_dataset, valid_dataset, test_dataset = dataset.split_dataset(
