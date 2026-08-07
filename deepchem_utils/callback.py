@@ -18,7 +18,8 @@ class CustomValidationCallback:
                  save_dir=None,
                  save_metric=0,
                  save_on_minimum=True,
-                 transformers=[]):
+                 transformers=[],
+                 use_sample_weights=False):
         """Create a ValidationCallback.
 
         Parameters
@@ -45,6 +46,8 @@ class CustomValidationCallback:
             List of `dc.trans.Transformer` objects. These transformations
             must have been applied to `dataset` previously. The dataset will
             be untransformed for metric evaluation.
+        use_sample_weights: bool
+            if True, sample weights are considered for the model evaluation.
         """
         self.valid_dataset = valid_dataset
         self.interval = interval
@@ -55,11 +58,15 @@ class CustomValidationCallback:
         self.save_on_minimum = save_on_minimum
         self._best_score = None
         self.transformers = transformers
+        self.use_sample_weights = use_sample_weights
 
     def __call__(self, model, step):
         if step % self.interval != 0:
             return None
-        scores = model.evaluate(self.valid_dataset, self.metrics, self.transformers)
+        scores = model.evaluate(dataset=self.valid_dataset,
+                                metrics=self.metrics,
+                                transformers=self.transformers,
+                                use_sample_weights=self.use_sample_weights)
         scores["step"] = step
         self.results = scores
 
