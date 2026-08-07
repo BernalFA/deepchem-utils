@@ -1,7 +1,8 @@
 from pathlib import Path
 from typing import Union
 
-from deepchem.data import Dataset, CSVLoader
+from deepchem.data import Dataset as DeepchemDataset
+from deepchem.data import CSVLoader
 from deepchem.feat import Featurizer, create_char_to_idx, CircularFingerprint
 from deepchem.trans import Transformer, BalancingTransformer, DAGTransformer
 from deepchem.splits import SpecifiedSplitter
@@ -9,7 +10,7 @@ from deepchem.splits import SpecifiedSplitter
 from deepchem_utils.utils import featurizer4model
 
 
-class Dataset:
+class DatasetCreator:
     def __init__(self, filepath: Union[str, Path], feature_field: str, tasks: list,
                  featurizer: Featurizer, balancing: bool = True,
                  DAGtransform: bool = False):
@@ -29,12 +30,12 @@ class Dataset:
             dataset = self._dag_transform(dataset)
         self.dataset = dataset
 
-    def _bal_transform(self, dataset: Dataset) -> Dataset:
+    def _bal_transform(self, dataset: DeepchemDataset) -> DeepchemDataset:
         transformer = BalancingTransformer(dataset=dataset)
         dataset = transformer.transform(dataset)
         return dataset
 
-    def _dag_transform(self, dataset: Dataset) -> Dataset:
+    def _dag_transform(self, dataset: DeepchemDataset) -> DeepchemDataset:
         transformer = DAGTransformer()
         dataset = transformer.transform(dataset=dataset)
         self.transformer = transformer
@@ -42,7 +43,7 @@ class Dataset:
 
     def split_dataset(
             self, valid_indices: list, test_indices: list
-    ) -> tuple[Dataset, Dataset, Dataset]:
+    ) -> tuple[DeepchemDataset, DeepchemDataset, DeepchemDataset]:
         splitter = SpecifiedSplitter(
             valid_indices=valid_indices, test_indices=test_indices
         )
@@ -57,7 +58,7 @@ class Dataset:
 def prepare_dataset(
         filepath: Union[str, Path], model_name: str, valid_indices: list,
         test_indices: list
-) -> tuple[Dataset, Dataset, Dataset, Transformer]:
+) -> tuple[DeepchemDataset, DeepchemDataset, DeepchemDataset, Transformer]:
     if model_name == "Smiles2Vec":
         char_to_idx = create_char_to_idx(filename=filepath, smiles_field="smiles")
         featurizer = featurizer4model(model_name, char_to_idx=char_to_idx)
@@ -66,7 +67,7 @@ def prepare_dataset(
         featurizer = featurizer4model(model_name, features_generator=fg)
     else:
         featurizer = featurizer4model(model_name)
-    dataset = Dataset(
+    dataset = DatasetCreator(
         filepath=filepath,
         feature_field="smiles",
         tasks=["active"],
