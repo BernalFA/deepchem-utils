@@ -29,7 +29,8 @@ class IntervalEpochConv:
 
     def calculate_interval(self, frequency: int = 2):
         steps_per_epoch = math.ceil(self.dataset_size / self.batch_size)
-        return steps_per_epoch / frequency
+        interval = steps_per_epoch / frequency
+        return round(interval)
 
     def calculate_early_stopping_epoch(self, step: int):
         steps_per_epoch = math.ceil(self.dataset_size / self.batch_size)
