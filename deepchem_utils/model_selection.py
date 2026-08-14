@@ -24,7 +24,7 @@ model_factory = ModelFactory()
 class Objective:
     def __init__(
             self, model_name, train_dataset, valid_dataset, metrics, transformers=[],
-            epochs=10
+            epochs=10, use_sample_weights=False
     ):
         self.model_name = model_name
         self.train_dataset = train_dataset
@@ -32,11 +32,15 @@ class Objective:
         self.metrics = metrics
         self.transformers = transformers
         self.epochs = epochs
+        self.use_sample_weights = use_sample_weights
 
     def __call__(self, params):
         model = model_factory.create(self.model_name, **params)
         model.fit(self.train_dataset, nb_epoch=self.epochs)
-        score = model.evaluate(self.valid_dataset, [self.metrics], self.transformers)
+        score = model.evaluate(dataset=self.valid_dataset,
+                               metrics=[self.metrics],
+                               transformers=self.transformers,
+                               use_sample_weights=self.use_sample_weights)
         return {
             "loss": 1.0 - score[self.metrics.name],
             "status": STATUS_OK
@@ -46,6 +50,7 @@ class Objective:
 def run_hyperopt_search(model_name: str, train_dataset: Dataset,
                         valid_dataset: Dataset, params_dict: dict,
                         metrics: Metric,
+                        use_sample_weights: bool,
                         output_filepath: Union[str, Path],
                         transformers: list,
                         n_trials: int = 100,
@@ -60,7 +65,8 @@ def run_hyperopt_search(model_name: str, train_dataset: Dataset,
         valid_dataset=valid_dataset,
         metrics=metrics,
         transformers=transformers,
-        epochs=nb_epoch
+        epochs=nb_epoch,
+        use_sample_weights=use_sample_weights
     )
     # Run search
     best_params = fmin(
