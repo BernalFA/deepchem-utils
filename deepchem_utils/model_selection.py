@@ -109,7 +109,7 @@ def run_hyperopt_search(model_name: str, train_dataset: Dataset,
 
 
 def get_best_steps_number(df: pd.DataFrame, alpha: int = 0.05, patience: int = 3,
-                          max_step_fraction: float = 0.85) -> int:
+                          max_step_fraction: float = 0.85, maximize: bool = True) -> int:
     # Define column for metrics and group dataframe
     col = [col for col in df.columns if col != "step"][0]
     grouped = df.groupby("step")[col]
@@ -127,7 +127,11 @@ def get_best_steps_number(df: pd.DataFrame, alpha: int = 0.05, patience: int = 3
         # check data has variance (avoid adding useless data)
         if group.var() != 0 or best_vals.var() != 0:
             _, p = stats.ttest_ind(group, best_vals, equal_var=False)
-            improvement = (current_mean > best_val) and (p < alpha)
+            if maximize:
+                improvement = (current_mean > best_val) and (p < alpha)
+            else:
+                improvement = (current_mean < best_val) and (p < alpha)
+
         # update best values and store selected step
         if improvement:
             best_val = current_mean
@@ -170,9 +174,14 @@ def get_best_steps_number(df: pd.DataFrame, alpha: int = 0.05, patience: int = 3
                 current_mean = group.mean()
                 # check data has variance (avoid adding useless data)
                 if group.var() != 0 or best_vals.var() != 0:
-                    if current_mean > best_val:
-                        best_val = current_mean
-                        best_step = step
+                    if maximize:
+                        if current_mean > best_val:
+                            best_val = current_mean
+                            best_step = step
+                    else:
+                        if current_mean < best_val:
+                            best_val = current_mean
+                            best_step = step
 
         return best_step
 
