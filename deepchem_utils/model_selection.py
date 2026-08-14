@@ -188,7 +188,8 @@ def get_best_steps_number(df: pd.DataFrame, alpha: int = 0.05, patience: int = 3
 
 class SelectEpochs:
     def __init__(self, model_name: str, params: dict, metrics: list, patience: int,
-                 frequency: int, nb_epoch: int, output_file: Union[str, Path]):
+                 frequency: int, nb_epoch: int, output_file: Union[str, Path],
+                 maximize: bool = True):
         self.model_name = model_name
         self.params = params
         self.metrics = metrics
@@ -196,6 +197,7 @@ class SelectEpochs:
         self.frequency = frequency
         self.nb_epoch = nb_epoch
         self.output_file = output_file
+        self.maximize = maximize
 
     def repeated_evaluation(
         self, train_dataset: Dataset, valid_dataset: Dataset,
@@ -238,7 +240,7 @@ class SelectEpochs:
             valid_dataset, interval=interval, metrics=self.metrics,
             output_file=self.output_file,
             transformers=transformer,
-            save_on_minimum=False
+            save_on_minimum=self.maximize
         )
         return callback
 
@@ -250,7 +252,7 @@ class SelectEpochs:
 
     def _select_early_stop(self) -> int:
         res = pd.read_csv(self.output_file)
-        best = get_best_steps_number(res, patience=self.patience)
+        best = get_best_steps_number(res, patience=self.patience, maximize=self.maximize)
         epochs = self._converter.calculate_early_stopping_epoch(best)
         return epochs
 
