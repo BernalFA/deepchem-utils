@@ -187,11 +187,12 @@ def get_best_steps_number(df: pd.DataFrame, alpha: int = 0.05, patience: int = 3
 
 
 class SelectEpochs:
-    def __init__(self, model_name: str, params: dict, metrics: list, frequency: int,
-                 nb_epoch: int, output_file: Union[str, Path]):
+    def __init__(self, model_name: str, params: dict, metrics: list, patience: int,
+                 frequency: int, nb_epoch: int, output_file: Union[str, Path]):
         self.model_name = model_name
         self.params = params
         self.metrics = metrics
+        self.patience = patience
         self.frequency = frequency
         self.nb_epoch = nb_epoch
         self.output_file = output_file
@@ -249,7 +250,7 @@ class SelectEpochs:
 
     def _select_early_stop(self) -> int:
         res = pd.read_csv(self.output_file)
-        best = get_best_steps_number(res)
+        best = get_best_steps_number(res, patience=self.patience)
         epochs = self._converter.calculate_early_stopping_epoch(best)
         return epochs
 
