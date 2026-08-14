@@ -41,8 +41,16 @@ class Objective:
                                metrics=[self.metrics],
                                transformers=self.transformers,
                                use_sample_weights=self.use_sample_weights)
+        if self.metrics.name in ["r2_score", "f1_score", "prc_auc_score", "recall_score",
+                                 "precision_score", "roc_auc_score", "accuracy_score",
+                                 "balanced_accuracy_score"]:
+            loss = 1.0 - score[self.metrics.name]
+        elif self.metrics.name in ["mean_squared_error", "mean_absolute_error"]:
+            loss = score[self.metrics.name]
+        else:
+            raise ValueError(f"{self.metrics.name} not recognized.")
         return {
-            "loss": 1.0 - score[self.metrics.name],
+            "loss": loss,
             "status": STATUS_OK
         }
 
